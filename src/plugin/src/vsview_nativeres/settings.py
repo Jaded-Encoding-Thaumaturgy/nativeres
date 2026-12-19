@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import suppress
+from dataclasses import dataclass
 from logging import getLogger
-from typing import TYPE_CHECKING, Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal, override
 
 from jetpytools import get_subclasses
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, PlainSerializer, ValidationError
@@ -35,16 +36,21 @@ KERNEL_NAMES = sorted(get_kernel_names())
 
 
 class KernelListEditWidget(ListEditWidget[str]):
+    @override
     def validate_text(self, text: str) -> None:
         try:
             self.adapter.validate_python(text)
             resolve_kernel(text, ValidationError)
             self.list_widget.addItem(text)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]
             logger.error("Invalid value: %s", e)
 
 
+@dataclass(frozen=True, slots=True)
 class KernelsListEdit(ListEdit[str]):
+    default_value: str | Sequence[str] | None = None
+
+    @override
     def create_widget(self, parent: QWidget | None = None) -> KernelListEditWidget:
         w = KernelListEditWidget(
             self.value_type,
@@ -65,7 +71,7 @@ def _freq_dim_color_from_ui(s: str) -> str:
     return QColor(s).name()
 
 
-PydanticQColorMetadata = (BeforeValidator(lambda v: QColor(v)), PlainSerializer(lambda c: c.name()))
+PydanticQColorMetadata = (BeforeValidator(QColor), PlainSerializer(lambda c: c.name()))
 
 PydanticKernel = Annotated[
     ComplexKernel,

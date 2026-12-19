@@ -1,3 +1,4 @@
+from collections import UserList
 from dataclasses import dataclass
 from typing import Annotated, Literal, Self
 
@@ -36,7 +37,7 @@ KernelOpt = Annotated[
 ]
 
 
-class KernelsOpt(list[ComplexKernel]):
+class KernelsOpt(UserList[ComplexKernel]):
     @classmethod
     def parse(cls, tokens: list[Token]) -> Self:
         res = cls()
@@ -80,7 +81,7 @@ class CommonOpts:
             choices=get_all_idx(),
             show_default=lambda s: s.__class__.__name__,
         ),
-    ] = BestSource()  # noqa: RUF009
+    ] = BestSource()  # ruff: ignore[function-call-in-dataclass-field-default]
     """The VapourSynth indexer used to load files."""
 
     output: Annotated[int | None, Parameter(short_alias=True)] = None

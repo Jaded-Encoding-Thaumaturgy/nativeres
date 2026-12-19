@@ -1,3 +1,5 @@
+from typing import override
+
 from jetpytools import CustomNotImplementedError
 from PySide6.QtCore import QSize
 from PySide6.QtGui import Qt
@@ -56,6 +58,7 @@ class TabContainer(QScrollArea):
 
 
 class GetNativeImportList(QListWidget):
+    @override
     def sizeHint(self) -> QSize:
         return QSize(256, 0)
 

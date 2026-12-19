@@ -77,14 +77,14 @@ def getnative(
     /,
     *,
     range_dim: Annotated[tuple[int, int] | None, Parameter(alias="-rd", metavar="START END")] = None,
-    kernel: KernelOpt = Bilinear(),  # noqa: B008
+    kernel: KernelOpt = Bilinear(),  # ruff: ignore[function-call-in-parameter-default]
     step: Annotated[float, Parameter(short_alias=True, metavar="NUMBER")] = 1,
     base_parity: Annotated[Literal["odd", "even"], Parameter(alias="-bp")] = "even",
     mask: Annotated[
         type[EdgeDetect] | None,
         Parameter(alias="-m", converter=lambda type_, tokens: EdgeDetect.from_param(tokens[0].value), metavar=""),
     ] = None,
-    opts: RescaleOpts = RescaleOpts(),  # noqa: B008
+    opts: RescaleOpts = RescaleOpts(),  # ruff: ignore[function-call-in-parameter-default]
 ) -> None:
     """
     Determine the native resolution of upscaled material
@@ -216,12 +216,12 @@ def getscaler(
     kernels: Annotated[
         KernelsOpt,
         Parameter(name="kernel", alias="-k", show_default=False, metavar="", converter=KernelsOpt.parse),
-    ] = KernelsOpt(),  # noqa: B008
+    ] = KernelsOpt(),  # ruff: ignore[function-call-in-parameter-default]
     mask: Annotated[
         type[EdgeDetect] | None,
         Parameter(alias="-m", converter=lambda type_, tokens: EdgeDetect.from_param(tokens[0].value), metavar=""),
     ] = None,
-    opts: RescaleOpts = RescaleOpts(),  # noqa: B008
+    opts: RescaleOpts = RescaleOpts(),  # ruff: ignore[function-call-in-parameter-default]
 ) -> None:
     """
     Identify the best inverse scaler for a given resolution.
@@ -315,7 +315,7 @@ def getfreq(
     *,
     cull_rate: Annotated[float, Parameter(alias="-cr")] = 3.0,
     radius: Annotated[int, Parameter(short_alias=True)] = 50,
-    opts: CommonOpts = CommonOpts(),  # noqa: B008
+    opts: CommonOpts = CommonOpts(),  # ruff: ignore[function-call-in-parameter-default]
 ) -> None:
     """
     Visualize the frequency distribution of a frame.

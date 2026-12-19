@@ -154,7 +154,7 @@ def getnative(
     errors = clip_data_gather(rescaled, progress_cb, lambda _, f: get_prop(f, "PlaneStatsAverage", float))
 
     try:
-        return [GetNativeResult(d, e) for d, e in zip(ress, errors)]
+        return list(map(GetNativeResult, ress, errors))
     finally:
         del clip_frame, rescaled
         gc.collect()

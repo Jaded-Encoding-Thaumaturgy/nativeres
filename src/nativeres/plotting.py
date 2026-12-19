@@ -3,7 +3,7 @@ import json
 from abc import abstractmethod
 from collections.abc import Iterable, Sequence
 from logging import getLogger
-from typing import Any, Literal
+from typing import Any, Literal, override
 
 import numpy as np
 from jetpytools import clamp
@@ -168,9 +168,11 @@ class BasePlotWidget(QChartView):
     def is_panning(self) -> bool:
         return self._is_panning
 
+    @override
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:
         self.menu.exec(event.globalPos())
 
+    @override
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
             self._is_panning = True
@@ -181,6 +183,7 @@ class BasePlotWidget(QChartView):
         else:
             super().mousePressEvent(event)
 
+    @override
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
             self._is_panning = False
@@ -191,6 +194,7 @@ class BasePlotWidget(QChartView):
         else:
             super().mouseReleaseEvent(event)
 
+    @override
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
         if self._is_panning:
             pos = event.position()
@@ -201,6 +205,7 @@ class BasePlotWidget(QChartView):
             return
         super().mouseMoveEvent(event)
 
+    @override
     def wheelEvent(self, event: QWheelEvent) -> None:
         if event.angleDelta().y() > 0:
             self.chart().zoom(1.25)
@@ -227,7 +232,7 @@ class BasePlotWidget(QChartView):
             "JSON Files (*.json)",
         )
         if path:
-            with open(path, "w") as f:
+            with open(path, "w", encoding="utf-8") as f:
                 json.dump(self.serialize_json(), f, indent=2)
             logger.info("Exported JSON to %s", path)
 
@@ -425,15 +430,18 @@ class RescalePlotWidget(BasePlotWidget):
             Qt.PenJoinStyle.MiterJoin,
         )
 
+    @override
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
         if self.is_panning:
-            return super().mouseMoveEvent(event)
+            super().mouseMoveEvent(event)
+            return
 
         pos = event.position()
         area = self.chart().plotArea()
 
         if not area.contains(pos) or self.dims.size <= 0:
-            return self.set_overlays_visible(False)
+            self.set_overlays_visible(False)
+            return
 
         val = self.chart().mapToValue(pos)
 
@@ -465,7 +473,9 @@ class RescalePlotWidget(BasePlotWidget):
 
         self.label.setPos(lx, ly)
         self.set_overlays_visible(True)
+        return
 
+    @override
     def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
         self.axis_y_title.update_from_chart(self.chart())
@@ -609,9 +619,11 @@ class FrequencyPlotWidget(BasePlotWidget):
 
         logger.debug("FrequencyPlotWidget %r initialized", title)
 
+    @override
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
         if self.is_panning:
-            return super().mouseMoveEvent(event)
+            super().mouseMoveEvent(event)
+            return
 
         pos = event.position()
         chart = self.chart()
@@ -674,6 +686,7 @@ class FrequencyPlotWidget(BasePlotWidget):
         self.label.setPos(lx, ly)
         self.set_overlays_visible(True)
 
+    @override
     def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
         self.axis_y_title.update_from_chart(self.chart())

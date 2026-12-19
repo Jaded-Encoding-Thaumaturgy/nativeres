@@ -1,4 +1,4 @@
-from typing import Any, Literal
+from typing import Any, Literal, override
 
 from jetpytools import copy_signature
 from PySide6.QtCharts import QChart
@@ -21,12 +21,14 @@ class CustomRescalePlotWidget(RescalePlotWidget):
 
         self.reset_action.setShortcut("Esc")
 
+    @override
     def render_to_image(self) -> QImage:
         self.set_background_visible(True)
         image = super().render_to_image()
         self.set_background_visible(False)
         return image
 
+    @override
     def render_to_svg(self, file: str | None = None, output: QIODevice | None = None) -> None:
         self.set_background_visible(True)
         super().render_to_svg(file, output)
@@ -65,12 +67,14 @@ class CustomFrequencyPlotWidget(FrequencyPlotWidget):
 
         self.reset_action.setShortcut("Esc")
 
+    @override
     def render_to_image(self) -> QImage:
         self.set_background_visible(True)
         image = super().render_to_image()
         self.set_background_visible(False)
         return image
 
+    @override
     def render_to_svg(self, file: str | None = None, output: QIODevice | None = None) -> None:
         self.set_background_visible(True)
         super().render_to_svg(file, output)

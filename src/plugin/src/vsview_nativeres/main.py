@@ -6,7 +6,7 @@ from itertools import zip_longest
 from logging import getLogger
 from math import ceil
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, cast, override
 
 import numpy as np
 import vapoursynth as vs
@@ -557,7 +557,7 @@ class GetNativeTab(TabContainer, IconReloadMixin):
             self.computedPlotAdded.emit(plot)
 
         def on_fail(e: BaseException) -> None:
-            logger.exception("Failed to get native results", exc_info=e)
+            logger.error("Failed to get native results", exc_info=e)
             e.__traceback__ = None
 
         blocker = self.api.blocker()
@@ -641,7 +641,7 @@ class GetNativeTab(TabContainer, IconReloadMixin):
             self.api.playback.seek(frame)
 
     def parse_json(self, file_path: str) -> tuple[str, list[float], list[float]]:
-        with open(file_path) as f:
+        with open(file_path, encoding="utf-8") as f:
             data = json.load(f)
         dim_mode = data["dimension_mode"]
         dims = [p["x"] for p in data["data"]]
@@ -896,9 +896,9 @@ class GetScalerTab(TabContainer):
         blocker.acquire()
         (
             get_results()
-            .add_loop_callback(lambda f: self.calculate_btn.setEnabled(True))
+            .add_loop_callback(lambda _: self.calculate_btn.setEnabled(True))
             .map(on_success, on_loop=True)
-            .catch(lambda e: logger.exception("Failed to get scaler results", exc_info=e))
+            .catch(lambda e: logger.error("Failed to get scaler results", exc_info=e))
             .add_done_callback(lambda _: blocker.release())
         )
 
@@ -1023,7 +1023,7 @@ class GetFreqTab(TabContainer):
         (
             get_results()
             .map(on_success, on_loop=True)
-            .catch(lambda e: logger.exception("Failed to get DCT distribution", exc_info=e))
+            .catch(lambda e: logger.error("Failed to get DCT distribution", exc_info=e))
             .add_done_callback(lambda _: blocker.release())
         )
 
@@ -1082,10 +1082,16 @@ class NativeResPlugin(WidgetPluginBase[GlobalSettings, LocalSettings]):
         warmup_plots()
 
     # Plugin hooks
+    @override
     def on_current_voutput_changed(self, voutput: VideoOutputProxy, tab_index: int) -> None:
         self.update_ui()
 
+    @override
     def on_current_frame_changed(self, n: int) -> None:
+        self.update_ui()
+
+    @override
+    def on_playback_stopped(self) -> None:
         self.update_ui()
 
     @run_in_loop(return_future=False)
@@ -1102,9 +1108,6 @@ class NativeResPlugin(WidgetPluginBase[GlobalSettings, LocalSettings]):
         # GetFreq Tab
         if self.tab_getfreq.plot:
             self.tab_getfreq.calc_timer.start()
-
-    def on_playback_stopped(self) -> None:
-        self.update_ui()
 
     @Slot(QGraphicsView)
     @run_in_background(name="DumpPlotResults")
