@@ -259,7 +259,7 @@ class BasePlotWidget(QChartView):
             "PNG Files (*.png)",
         )
         if path:
-            self.render_to_image().save(path, "PNG")  # type: ignore[call-overload]
+            self.render_to_image().save(path, "PNG")  # pyrefly: ignore[no-matching-overload]
             logger.info("Exported PNG to %s", path)
 
     @Slot(bool)
@@ -290,7 +290,7 @@ class BasePlotWidget(QChartView):
 
         buffer = QBuffer(self)
         buffer.open(QIODevice.OpenModeFlag.WriteOnly)
-        image.save(buffer, "PNG")  # type: ignore[call-overload]
+        image.save(buffer, "PNG")  # pyrefly: ignore[no-matching-overload]
         buffer.close()
 
         mime_data = QMimeData()
@@ -379,7 +379,7 @@ class RescalePlotWidget(BasePlotWidget):
         self.series.setMarkerSize(2.5)
         self.series.setPointsVisible(True)
         if self.dims.size > 0:
-            self.series.appendNp(self.dims, self.errors_log)  # type: ignore[arg-type]
+            self.series.appendNp(self.dims, self.errors_log)  # pyrefly: ignore[bad-argument-type]
         self.chart().addSeries(self.series)
 
         # Setup X Axis (Linear)
@@ -563,13 +563,13 @@ class FrequencyPlotWidget(BasePlotWidget):
         # Horizontal Series
         self.series_h = QLineSeries(self)
         self.series_h.setName("Width")
-        self.series_h.appendNp(np.arange(len(self.dct_h), dtype=np.float64), self.dct_h)  # type: ignore[arg-type]
+        self.series_h.appendNp(np.arange(len(self.dct_h), dtype=np.float64), self.dct_h)  # pyrefly: ignore[bad-argument-type]
         chart.addSeries(self.series_h)
 
         # Vertical Series
         self.series_v = QLineSeries(self)
         self.series_v.setName("Height")
-        self.series_v.appendNp(np.arange(len(self.dct_v), dtype=np.float64), self.dct_v)  # type: ignore[arg-type]
+        self.series_v.appendNp(np.arange(len(self.dct_v), dtype=np.float64), self.dct_v)  # pyrefly: ignore[bad-argument-type]
         chart.addSeries(self.series_v)
 
         self.h_pen = self.series_h.pen()
@@ -669,7 +669,7 @@ class FrequencyPlotWidget(BasePlotWidget):
 
         self._last_snap_idx = snap_idx
         self._last_snap_dim = dim
-        self.focus_series(dim)  # type: ignore[arg-type]
+        self.focus_series(dim)
 
         # Snap crosshair to selected point
         point = chart.mapToPosition(QPointF(snap_idx, snap_y), snap_series)
@@ -717,7 +717,7 @@ class FrequencyPlotWidget(BasePlotWidget):
         if len(spikes_h):
             sh_x = spikes_h.astype(np.float64)
             sh_y = self.dct_h[spikes_h].astype(np.float64)
-            self.series_spikes_h.replaceNp(sh_x, sh_y)  # type: ignore[arg-type]
+            self.series_spikes_h.replaceNp(sh_x, sh_y)  # pyrefly: ignore[bad-argument-type]
         else:
             self.series_spikes_h.clear()
 
@@ -727,7 +727,7 @@ class FrequencyPlotWidget(BasePlotWidget):
         if len(spikes_v):
             sv_x = spikes_v.astype(np.float64)
             sv_y = self.dct_v[spikes_v].astype(np.float64)
-            self.series_spikes_v.replaceNp(sv_x, sv_y)  # type: ignore[arg-type]
+            self.series_spikes_v.replaceNp(sv_x, sv_y)  # pyrefly: ignore[bad-argument-type]
         else:
             self.series_spikes_v.clear()
 

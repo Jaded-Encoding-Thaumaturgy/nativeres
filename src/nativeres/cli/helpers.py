@@ -87,9 +87,7 @@ def show_vskernels() -> NoReturn:
 
 def show_masks() -> NoReturn:
     all_masks = {
-        s
-        for s in get_subclasses(EdgeDetect)  # type: ignore[type-abstract]
-        if not isabstract(s) and s.__module__.split(".")[-1] != "_abstract"
+        s for s in get_subclasses(EdgeDetect) if not isabstract(s) and s.__module__.split(".")[-1] != "_abstract"
     }
 
     for kernel in sorted(all_masks, key=lambda k: k.__name__):

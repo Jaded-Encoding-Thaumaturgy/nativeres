@@ -162,7 +162,7 @@ def getnative(
         results = funcs.getnative(
             clip,
             opts.frame,
-            dimensions,  # type: ignore[arg-type]
+            dimensions,
             kernel,
             opts.crop,
             metric_mode=opts.metric_mode,

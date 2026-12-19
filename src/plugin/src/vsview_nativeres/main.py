@@ -525,7 +525,7 @@ class GetNativeTab(TabContainer, IconReloadMixin):
                 return getnative(
                     self.api.current_voutput.vs_output.clip,
                     frame,
-                    dimensions,  # type: ignore[arg-type]
+                    dimensions,
                     kernel,
                     sample_grid_model=sample_grid_model,
                     metric_mode=metric_mode,

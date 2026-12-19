@@ -28,6 +28,6 @@ def warmup_plots() -> None:
 
 
 def get_edge_detect_classes() -> Iterator[type[EdgeDetect]]:
-    for s in sorted(get_subclasses(EdgeDetect), key=lambda x: x.__name__):  # type: ignore[type-abstract]
+    for s in sorted(get_subclasses(EdgeDetect), key=lambda x: x.__name__):
         if not isabstract(s) and s.__module__.split(".")[-1] != "_abstract":
             yield s
