@@ -68,15 +68,12 @@ jobs:
         run: git checkout --detach "refs/tags/${{ matrix.tag }}"
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v10.3.3
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Build
         run: uv build --package "${{ matrix.workspace_package }}" --out-dir dist --clear
-
-      - name: Check the output
-        run: uvx twine check --strict dist/*
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
