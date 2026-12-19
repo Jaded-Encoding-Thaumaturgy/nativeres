@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 import vapoursynth as vs
-from jetpytools import fallback, mod2
+from jetpytools import mod2
 from PySide6.QtCore import QSignalBlocker, QTimer, Signal, Slot
 from PySide6.QtGui import QPalette, Qt
 from PySide6.QtWidgets import (
@@ -298,7 +298,7 @@ class GetNativeTab(TabContainer, IconReloadMixin):
             self.range_max_spin_h.setValue(int(self.api.current_voutput.vs_output.clip.height * HIGH_RATE))
             self.range_min_spin_w.setValue(int(self.api.current_voutput.vs_output.clip.width * LOW_RATE))
             self.range_max_spin_w.setValue(int(self.api.current_voutput.vs_output.clip.width * HIGH_RATE))
-            self.step_spin.setValue(fallback(self.settings.local_.getnative.last_step, 1.0))
+            self.step_spin.setValue(1.0)
             for k in self.settings.global_.kernels:
                 self.kernels_cb.addItem(k.pretty_string, k)
             self.kernels_cb.setCurrentText("Bilinear()")
