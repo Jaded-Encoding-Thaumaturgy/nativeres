@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Sequence
 from contextlib import suppress
 from dataclasses import dataclass
+from functools import cache
 from logging import getLogger
 from typing import TYPE_CHECKING, Annotated, Literal, override
 
@@ -12,10 +13,12 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QWidget
 from vskernels import ComplexKernel
-from vsview.api import ColorPicker, Dropdown, ListEdit, ListEditWidget
+from vsview.api import ColorPicker, Dropdown, ListEdit, ListEditWidget, format_whats_this, is_callable
 
 from nativeres.funcs import resolve_kernel
 from nativeres.kernels import default_kernels
+
+from .utils import PLUGIN_DOCS_URL
 
 if TYPE_CHECKING:
     from PySide6.QtCharts import QChart
@@ -23,52 +26,48 @@ if TYPE_CHECKING:
 logger = getLogger(__name__)
 
 
-def get_kernel_names() -> Iterator[str]:
+@cache
+def get_kernel_names() -> tuple[str, ...]:
+    names = list[str]()
     for kernel in get_subclasses(ComplexKernel):
         if not kernel.is_abstract:
-            yield kernel.__name__
+            names.append(kernel.__name__)
 
             with suppress(Exception):
-                yield kernel().pretty_string
-
-
-KERNEL_NAMES = sorted(get_kernel_names())
+                names.append(kernel().pretty_string)
+    return tuple(sorted(names))
 
 
 class KernelListEditWidget(ListEditWidget[str]):
     @override
     def validate_text(self, text: str) -> None:
         try:
-            self.adapter.validate_python(text)
-            resolve_kernel(text, ValidationError)
-            self.list_widget.addItem(text)
+            val = self.adapter.validate_python(text)
+            resolve_kernel(val, ValidationError)
+            self._add_value(val)
         except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]
             logger.error("Invalid value: %s", e)
 
 
 @dataclass(frozen=True, slots=True)
 class KernelsListEdit(ListEdit[str]):
-    default_value: str | Sequence[str] | None = None
-
     @override
     def create_widget(self, parent: QWidget | None = None) -> KernelListEditWidget:
+        default_val = (
+            self.default_value()
+            if is_callable(self.default_value, Callable[[], str | Sequence[str]])
+            else self.default_value
+        )
         w = KernelListEditWidget(
             self.value_type,
             parent,
-            self.default_value,
-            "Enter kernel name, class or instance:",
-            KERNEL_NAMES,
+            default_val,
+            self.dialog_label_text or "Enter kernel name, class or instance:",
+            self.completions or get_kernel_names(),
+            allow_empty=self.allow_empty,
         )
         w.list_widget.setMaximumHeight(200)
         return w
-
-
-def _freq_dim_color_to_ui(c: QColor) -> str:
-    return c.name() if isinstance(c, QColor) else c
-
-
-def _freq_dim_color_from_ui(s: str) -> str:
-    return QColor(s).name()
 
 
 def _kernels_to_ui(kernels: Sequence[ComplexKernel | str]) -> list[str]:
@@ -91,11 +90,23 @@ PydanticKernel = Annotated[
 class GlobalSettings(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
+    __section_whats_this__ = format_whats_this(
+        "Configure chart appearance and descale kernel presets used by the Native Resolution plugin.",
+        title="Native Resolution Settings",
+        doc_path=PLUGIN_DOCS_URL,
+    )
+
     chart_theme: Annotated[
         str,
         Dropdown(
             label="Chart Theme",
-            tooltip="The theme of the chart.",
+            tooltip="Color theme used for Get Native and Get Frequencies plots",
+            whats_this=format_whats_this(
+                "Selects the Qt Charts color theme applied to <b>Get Native</b> and <b>Get Frequencies</b> plots. "
+                "<b>Default</b> follows VSView's active light/dark color scheme with a transparent chart background.",
+                title="Chart Theme",
+                doc_path=PLUGIN_DOCS_URL,
+            ),
             items=[
                 ("Default", "Default"),
                 ("Light", "Light"),
@@ -114,12 +125,13 @@ class GlobalSettings(BaseModel):
         *PydanticQColorMetadata,
         ColorPicker(
             label="Frequency Width Color",
-            tooltip=(
-                "The color of the width distribution in the frequency dimension plot.\n"
-                "Only applies for the default theme"
+            tooltip="Line color for horizontal (width) DCT distribution (Default theme only)",
+            whats_this=format_whats_this(
+                "Sets the stroke color of the horizontal (width) frequency curve in the "
+                "<b>Get Frequencies</b> plot. Only applies when <b>Chart Theme</b> is set to <b>Default</b>.",
+                title="Frequency Width Color",
+                doc_path=PLUGIN_DOCS_URL,
             ),
-            to_ui=_freq_dim_color_to_ui,
-            from_ui=_freq_dim_color_from_ui,
         ),
     ] = QColor(Qt.GlobalColor.green)
     frequency_height_color: Annotated[
@@ -127,12 +139,13 @@ class GlobalSettings(BaseModel):
         *PydanticQColorMetadata,
         ColorPicker(
             label="Frequency Height Color",
-            tooltip=(
-                "The color of the height distribution in the frequency dimension plot\n"
-                "Only applies for the default theme"
+            tooltip="Line color for vertical (height) DCT distribution (Default theme only)",
+            whats_this=format_whats_this(
+                "Sets the stroke color of the vertical (height) frequency curve in the "
+                "<b>Get Frequencies</b> plot. Only applies when <b>Chart Theme</b> is set to <b>Default</b>.",
+                title="Frequency Height Color",
+                doc_path=PLUGIN_DOCS_URL,
             ),
-            to_ui=_freq_dim_color_to_ui,
-            from_ui=_freq_dim_color_from_ui,
         ),
     ] = QColor(Qt.GlobalColor.cyan)
     kernels: Annotated[
@@ -140,13 +153,20 @@ class GlobalSettings(BaseModel):
         KernelsListEdit(
             label="Kernels",
             value_type=str,
-            tooltip="The list of kernels to check in getnative and getscaler mode",
-            default_value=[k.pretty_string for k in default_kernels],
+            tooltip="Descale kernels available in Get Native and tested by Get Scaler",
+            whats_this=format_whats_this(
+                "Ordered list of <code>vskernels</code> descale kernels shown in the <b>Get Native</b> kernel "
+                "selector and compared simultaneously by <b>Get Scaler</b>. Accepts kernel names, classes, "
+                "or parameterized calls such as <code>Bicubic(b=0, c=0.5)</code>.",
+                title="Kernels",
+                doc_path=PLUGIN_DOCS_URL,
+            ),
+            default_value=lambda: [k.pretty_string for k in default_kernels],
             sort=False,
             to_ui=_kernels_to_ui,
             from_ui=_kernels_from_ui,
         ),
-    ] = list(default_kernels)
+    ] = Field(default_factory=lambda: list(default_kernels))
 
     def get_chart_theme(self) -> Literal[False] | QChart.ChartTheme:
         from PySide6.QtCharts import QChart

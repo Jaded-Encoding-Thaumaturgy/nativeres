@@ -19,8 +19,6 @@ class CustomRescalePlotWidget(RescalePlotWidget):
         for act in self.menu.actions():
             act.setShortcutContext(Qt.ShortcutContext.WidgetShortcut)
 
-        self.reset_action.setShortcut("Esc")
-
     @override
     def render_to_image(self) -> QImage:
         self.set_background_visible(True)
@@ -64,8 +62,6 @@ class CustomFrequencyPlotWidget(FrequencyPlotWidget):
         self.addActions(self.menu.actions())
         for act in self.menu.actions():
             act.setShortcutContext(Qt.ShortcutContext.WidgetShortcut)
-
-        self.reset_action.setShortcut("Esc")
 
     @override
     def render_to_image(self) -> QImage:

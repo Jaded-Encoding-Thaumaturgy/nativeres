@@ -70,7 +70,7 @@ class ProgressBar(QProgressBar):
         self.setRange(0, 100)
         self.setTextVisible(True)
 
-    @run_in_loop(return_future=False)
+    @run_in_loop
     def update_progress(
         self,
         *,
@@ -88,7 +88,7 @@ class ProgressBar(QProgressBar):
         if increment is not None:
             self.setValue(self.value() + increment)
 
-    @run_in_loop(return_future=False)
+    @run_in_loop
     def reset_progress(self) -> None:
         self.reset()
         self.setFormat("%p%")

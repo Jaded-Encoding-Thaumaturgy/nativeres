@@ -3,6 +3,7 @@ import threading
 from collections.abc import Iterator
 from inspect import isabstract
 from logging import getLogger
+from typing import Final
 
 from jetpytools import get_subclasses
 from vsmasktools import EdgeDetect
@@ -10,11 +11,13 @@ from vsview.api import run_in_background
 
 logger = getLogger(__name__)
 
+PLUGIN_DOCS_URL: Final[str] = "https://github.com/Jaded-Encoding-Thaumaturgy/nativeres/blob/master/src/plugin/README.md"
+
 QCHART_IMPORTED = False
 LOCK = threading.Lock()
 
 
-@run_in_background(name="WarmupImportPlots")
+@run_in_background(name="WarmupImportPlots", owner=None)
 def warmup_plots() -> None:
     """Warmup import of QChart to avoid long startup times."""
     global QCHART_IMPORTED
