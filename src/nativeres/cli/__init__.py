@@ -98,7 +98,6 @@ def getnative(
         step: The increment step between resolutions in the tested range
         base_parity: Base dimension parity for fractional descales.
         mask: Edge-detection mask to reduce noise influence on the metric.
-
     """
     progress = get_progress(console, transient=True)
 
@@ -167,6 +166,7 @@ def getnative(
             opts.crop,
             metric_mode=opts.metric_mode,
             mask=mask,
+            threshold=opts.threshold,
             sample_grid_model=opts.resolved_sample_grid_model,
             progress_cb=lambda curr, total: progress.update(
                 gtask_id, completed=curr, total=total, refresh=True, visible=True
@@ -184,9 +184,14 @@ def getnative(
     win.setWindowIcon(win.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogContentsView))
     win.resize(1000, 600)
 
-    mask_title_suffix = f" ({mask.__name__})" if mask else ""
+    title_suffixes = list[str]()
+    if mask:
+        title_suffixes.append(mask.__name__)
+    if opts.threshold > 0:
+        title_suffixes.append(f"thr={opts.threshold:g}")
+    title_suffix = f" ({', '.join(title_suffixes)})" if title_suffixes else ""
     plot = RescalePlotWidget(
-        f"Error plot - {kernel.pretty_string} on {opts.dim_mode}{mask_title_suffix}",
+        f"Error plot - {kernel.pretty_string} on {opts.dim_mode}{title_suffix}",
         [getattr(d, opts.dim_mode) for d in dims],
         errors,
         opts.dim_mode.title(),
@@ -264,6 +269,7 @@ def getscaler(
             crop=opts.crop,
             metric_mode=opts.metric_mode,
             mask=mask,
+            threshold=opts.threshold,
             sample_grid_model=opts.resolved_sample_grid_model,
             func=getscaler,
             **scaler_args,

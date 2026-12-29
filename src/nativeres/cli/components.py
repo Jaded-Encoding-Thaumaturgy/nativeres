@@ -119,6 +119,9 @@ class RescaleOpts(CommonOpts):
     ] = "MAE"
     """The mathematical metric used to compare scaling results (MAE, MSE, RMSE)."""
 
+    threshold: Annotated[float, Parameter(alias="-t", metavar="NUMBER")] = 0.0
+    """Zero out per-pixel absolute differences <= threshold before aggregating the metric."""
+
     @property
     def resolved_sample_grid_model(self) -> SampleGridModel:
         return (

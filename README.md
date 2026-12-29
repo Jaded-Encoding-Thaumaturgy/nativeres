@@ -142,6 +142,7 @@ getnative(
     metric_mode: MetricMode = 'MAE',
     mask: MaskLike | None = None,
     borders_aware: bool | int | tuple[LeftCrop, RightCrop, TopCrop, BottomCrop] = 8,
+    threshold: float = 0.0,
     progress_cb: Callable[[int, int], None] | None = None,
     func: FuncExcept | None = None,
     **kwargs: Any
@@ -163,6 +164,7 @@ This checks a list of candidate resolutions by descaling the selected frame usin
 - <b>`metric_mode`</b>: Error metric to use: `"MSE"`, `"MAE"`, or `"RMSE"`.
 - <b>`mask`</b>: Optional edge-detection mask to reduce noise influence on the metric.
 - <b>`borders_aware`</b>: Amount (or crop tuple) to ignore at image borders to avoid edge noise when computing the metric.
+- <b>`threshold`</b>: Optional hard threshold for per-pixel absolute differences. Pixels with `|x - y| <= threshold` are zeroed out before metric aggregation.
 - <b>`progress_cb`</b>: Optional progress callback called as `progress_cb(current, total)`.
 - <b>`func`</b>: Function returned for custom error handling.
 - <b>`kwargs`</b>: Additional arguments passed to the Rescale class.
@@ -190,6 +192,7 @@ getscaler(
     metric_mode: MetricMode = 'MAE',
     mask: MaskLike | None = None,
     borders_aware: bool | int | tuple[LeftCrop, RightCrop, TopCrop, BottomCrop] = 8,
+    threshold: float = 0.0,
     func: FuncExcept | None = None,
     **kwargs: Any
 ) → list[GetScalerResult]
@@ -213,6 +216,7 @@ Each supplied kernel is tested by descaling the selected frame to the provided `
 - <b>`metric_mode`</b>: Error metric to use: `"MSE"`, `"MAE"`, or `"RMSE"`.
 - <b>`mask`</b>: Optional edge-detection mask to reduce noise influence on the metric.
 - <b>`borders_aware`</b>: Amount (or crop tuple) to ignore at image borders to avoid edge noise when computing the metric.
+- <b>`threshold`</b>: Optional hard threshold for per-pixel absolute differences. Pixels with `|x - y| <= threshold` are zeroed out before metric aggregation.
 - <b>`func`</b>: Function returned for custom error handling.
 - <b>`kwargs`</b>: Additional arguments passed to the Rescale class.
 
@@ -239,6 +243,7 @@ get_descale_error(
     metric_mode: MetricMode = 'MAE',
     mask: MaskLike | None = None,
     borders_aware: bool | int | tuple[LeftCrop, RightCrop, TopCrop, BottomCrop] = 8,
+    threshold: float = 0.0,
     func: FuncExcept | None = None,
     **kwargs: Any
 ) → float
@@ -260,6 +265,7 @@ Compute the descale error for a selected frame using a specific kernel.
 - <b>`metric_mode`</b>: Error metric to use: `"MSE"`, `"MAE"`, or `"RMSE"`.
 - <b>`mask`</b>: Optional edge-detection mask to reduce noise influence on the metric.
 - <b>`borders_aware`</b>: Amount (or crop tuple) to ignore at image borders to avoid edge noise when computing the metric.
+- <b>`threshold`</b>: Optional hard threshold for per-pixel absolute differences. Pixels with `|x - y| <= threshold` are zeroed out before metric aggregation.
 - <b>`func`</b>: Function returned for custom error handling.
 - <b>`kwargs`</b>: Additional arguments passed to the Rescale class.
 
@@ -314,3 +320,9 @@ Fractional resolution expressed as floating-point width and height.
 ## Notes
 
 - You should always visually verify the results on multiple frames before committing to a descale setup.
+- Spikes in `nativeres getnative` can appear less pronounced than in the original [getnative](https://github.com/Infiziert90/getnative) by Infiziert90,
+  which zeroed out pixel differences `<= 0.015` unconditionally.
+  `nativeres` keeps the full error by default to preserve subtle detail and keep the metric unbiased.
+
+  To reduce noise influence, pass an edge mask (`--mask sobel` / `mask=...`) to focus on edges,
+  or opt into hard-thresholding with `--threshold 0.015` / `threshold=0.015` to match original `getnative`.

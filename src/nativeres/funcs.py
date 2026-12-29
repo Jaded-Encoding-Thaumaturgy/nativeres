@@ -2,13 +2,14 @@
 
 import ast
 import gc
+import math
 import re
 from collections.abc import Callable, Iterable, Sequence
 from logging import getLogger
 from typing import TYPE_CHECKING, Any, Literal, NamedTuple
 
-from jetpytools import FuncExcept, cachedproperty, mod2, to_arr
-from vsexprtools import ExprOp, norm_expr
+from jetpytools import CustomValueError, FuncExcept, cachedproperty, mod2, to_arr
+from vsexprtools import ExprList, ExprOp, norm_expr
 from vskernels import ComplexKernel, ComplexKernelLike, Kernel, LeftShift, Point, TopShift
 from vsmasktools import MaskLike, normalize_mask
 from vsscale import Rescale
@@ -62,6 +63,7 @@ def getnative(
     metric_mode: MetricMode = "MAE",
     mask: MaskLike | None = None,
     borders_aware: bool | int | tuple[LeftCrop, RightCrop, TopCrop, BottomCrop] = 8,
+    threshold: float = 0.0,
     progress_cb: Callable[[int, int], None] | None = None,
     *,
     func: FuncExcept | None = None,
@@ -84,6 +86,8 @@ def getnative(
         metric_mode: Error metric to use: `"MSE"`, `"MAE"`, or `"RMSE"`.
         mask: Optional edge-detection mask to reduce noise influence on the metric.
         borders_aware: Amount (or crop tuple) to ignore at image borders to avoid edge noise when computing the metric.
+        threshold: Optional hard threshold for per-pixel absolute differences.
+            Pixels with `|x - y| <= threshold` are zeroed out before metric aggregation.
         progress_cb: Optional progress callback called as `progress_cb(current, total)`.
         func: Function returned for custom error handling.
         kwargs: Additional arguments passed to the Rescale class.
@@ -93,6 +97,7 @@ def getnative(
         Each item contains the tested fractional resolution (`dim`) and its associated `error`.
     """
     func = func or getnative
+    threshold = _validate_threshold(threshold, func)
 
     clip_frame = depth(get_y(clip), 32)[frame_num]
 
@@ -145,12 +150,7 @@ def getnative(
         num_dims = len(dimensions)
         rescaled = core.std.MaskedMerge(clip_frame * num_dims, rescaled, norm_mask * num_dims)
 
-    rescaled = (
-        norm_expr([rescaled, clip_frame], getattr(ExprOp, metric_mode.lower())(clip_frame), func=func)
-        .std.CropRel(*crops)
-        .std.PlaneStats()
-    )
-
+    rescaled = _build_error_clip(rescaled, clip_frame, metric_mode, crops, threshold, func)
     errors = clip_data_gather(rescaled, progress_cb, lambda _, f: get_prop(f, "PlaneStatsAverage", float))
 
     try:
@@ -186,6 +186,7 @@ def getscaler(
     metric_mode: MetricMode = "MAE",
     mask: MaskLike | None = None,
     borders_aware: bool | int | tuple[LeftCrop, RightCrop, TopCrop, BottomCrop] = 8,
+    threshold: float = 0.0,
     *,
     func: FuncExcept | None = None,
     **kwargs: Any,
@@ -211,6 +212,8 @@ def getscaler(
         metric_mode: Error metric to use: `"MSE"`, `"MAE"`, or `"RMSE"`.
         mask: Optional edge-detection mask to reduce noise influence on the metric.
         borders_aware: Amount (or crop tuple) to ignore at image borders to avoid edge noise when computing the metric.
+        threshold: Optional hard threshold for per-pixel absolute differences.
+            Pixels with `|x - y| <= threshold` are zeroed out before metric aggregation.
         func: Function returned for custom error handling.
         kwargs: Additional arguments passed to the Rescale class.
 
@@ -218,6 +221,7 @@ def getscaler(
         A list of `GetScalerResult` items. Each item contains the evaluated `kernel` and its associated `error`.
     """
     func = func or getscaler
+    threshold = _validate_threshold(threshold, func)
 
     resolved_kernels = {ComplexKernel.ensure_obj(k, func) for k in to_arr(kernels)}  # type:ignore[arg-type]
 
@@ -237,6 +241,8 @@ def getscaler(
                 metric_mode,
                 mask,
                 borders_aware,
+                threshold,
+                func=func,
                 **kwargs,
             ),
         )
@@ -260,6 +266,7 @@ def get_descale_error(
     metric_mode: MetricMode = "MAE",
     mask: MaskLike | None = None,
     borders_aware: bool | int | tuple[LeftCrop, RightCrop, TopCrop, BottomCrop] = 8,
+    threshold: float = 0.0,
     *,
     func: FuncExcept | None = None,
     **kwargs: Any,
@@ -280,6 +287,8 @@ def get_descale_error(
         metric_mode: Error metric to use: `"MSE"`, `"MAE"`, or `"RMSE"`.
         mask: Optional edge-detection mask to reduce noise influence on the metric.
         borders_aware: Amount (or crop tuple) to ignore at image borders to avoid edge noise when computing the metric.
+        threshold: Optional hard threshold for per-pixel absolute differences.
+            Pixels with `|x - y| <= threshold` are zeroed out before metric aggregation.
         func: Function returned for custom error handling.
         kwargs: Additional arguments passed to the Rescale class.
 
@@ -288,6 +297,7 @@ def get_descale_error(
     """
 
     func = func or get_descale_error
+    threshold = _validate_threshold(threshold, func)
 
     clip_frame = depth(get_y(clip), 32)[frame_num]
 
@@ -314,17 +324,43 @@ def get_descale_error(
         rescaled = core.std.MaskedMerge(clip_frame, rescaled, mask)
 
     crops = _norm_border_crops(borders_aware, kernel)
-
-    rescaled = (
-        norm_expr([rescaled, clip_frame], getattr(ExprOp, metric_mode.lower())(clip_frame), func=func)
-        .std.CropRel(*crops)
-        .std.PlaneStats()
-    )
+    rescaled = _build_error_clip(rescaled, clip_frame, metric_mode, crops, threshold, func)
 
     try:
         return get_prop(rescaled, "PlaneStatsAverage", float, func=func)
     finally:
         rs.__vs_del__(-1)
+
+
+def _validate_threshold(threshold: float, func: FuncExcept) -> float:
+    if isinstance(threshold, bool) or not math.isfinite(threshold) or threshold < 0:
+        raise CustomValueError("`threshold` must be a finite number >= 0.", func, threshold)
+    return float(threshold)
+
+
+def _build_error_clip(
+    rescaled: vs.VideoNode,
+    clip_frame: vs.VideoNode,
+    metric_mode: MetricMode,
+    crops: tuple[LeftCrop, RightCrop, TopCrop, BottomCrop],
+    threshold: float,
+    func: FuncExcept,
+) -> vs.VideoNode:
+    if threshold > 0.0:
+        base_expr = f"x y - abs dup {threshold} > swap 0 ?"
+        match metric_mode:
+            case "MAE":
+                expr: str | ExprList = base_expr
+            case "MSE":
+                expr = f"{base_expr} dup *"
+            case "RMSE":
+                expr = f"{base_expr} dup * sqrt"
+            case _:
+                raise CustomValueError(f"Unsupported metric mode: {metric_mode}", func, metric_mode)
+    else:
+        expr = getattr(ExprOp, metric_mode.lower())(clip_frame)
+
+    return norm_expr([rescaled, clip_frame], expr, func=func).std.CropRel(*crops).std.PlaneStats()
 
 
 def _norm_border_crops(
