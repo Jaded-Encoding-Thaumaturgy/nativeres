@@ -71,6 +71,14 @@ def _freq_dim_color_from_ui(s: str) -> str:
     return QColor(s).name()
 
 
+def _kernels_to_ui(kernels: Sequence[ComplexKernel | str]) -> list[str]:
+    return [k.pretty_string if isinstance(k, ComplexKernel) else k for k in kernels]
+
+
+def _kernels_from_ui(values: Sequence[str]) -> list[ComplexKernel]:
+    return [resolve_kernel(v) for v in values]
+
+
 PydanticQColorMetadata = (BeforeValidator(QColor), PlainSerializer(lambda c: c.name()))
 
 PydanticKernel = Annotated[
@@ -134,6 +142,9 @@ class GlobalSettings(BaseModel):
             value_type=str,
             tooltip="The list of kernels to check in getnative and getscaler mode",
             default_value=[k.pretty_string for k in default_kernels],
+            sort=False,
+            to_ui=_kernels_to_ui,
+            from_ui=_kernels_from_ui,
         ),
     ] = list(default_kernels)
 
