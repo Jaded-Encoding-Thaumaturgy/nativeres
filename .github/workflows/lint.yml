@@ -35,7 +35,7 @@ jobs:
           enable-cache: true
 
       - name: Install dependencies
-        run: uv sync --locked --all-extras
+        run: uv sync --locked --all-extras --group test
 
       - name: Run Ruff check
         id: ruff_check
@@ -49,9 +49,3 @@ jobs:
       - name: Running Pyrefly
         if: success() || (failure() && (steps.ruff_check.conclusion == 'failure' || steps.ruff_format.conclusion == 'failure'))
         run: uv run pyrefly check
-
-      - name: Post webhook for failure
-        if: failure()
-        uses: Jaded-Encoding-Thaumaturgy/discord-failure-notifier@v1
-        with:
-          webhook-url: ${{ secrets.WEBHOOK_URL }}
