@@ -1,3 +1,4 @@
+import re
 from collections import UserList
 from dataclasses import dataclass
 from typing import Annotated, Literal, Self
@@ -43,7 +44,7 @@ class KernelsOpt(UserList[ComplexKernel]):
         res = cls()
 
         for token in tokens:
-            for s in token.value.split(","):
+            for s in re.split(r",(?![^()]*\))", token.value):
                 res.append(resolve_kernel(s.strip(), ValueError))
         return res
 
@@ -57,8 +58,9 @@ class CropOpt(tuple[int, int, int, int]):
             case 4:
                 return cls(int(v) for v in raw_vals)
             case 1:
-                if len(raw_vals[0].split()) == 4:
-                    return cls(int(v) for v in raw_vals)
+                parts = raw_vals[0].split()
+                if len(parts) == 4:
+                    return cls(int(v) for v in parts)
 
         raise ValueError(f"Invalid crop parameters: {raw_vals}. Expected 4 integers (LEFT RIGHT TOP BOTTOM).")
 
