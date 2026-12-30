@@ -178,7 +178,7 @@ def getnative(
     dims, errors = zip(*results)
 
     # Show the plot window
-    qapp = QApplication(sys.argv)
+    qapp = app if (app := QApplication.instance()) else QApplication(sys.argv)
     win = QMainWindow()
     win.setWindowTitle("Native Resolution Analysis")
     win.setWindowIcon(win.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogContentsView))
@@ -360,7 +360,7 @@ def getfreq(
     min_val_v, max_val_v = int(clip.height * LOW_RATE), int(clip.height * HIGH_RATE)
 
     # Show the plot window
-    qapp = QApplication(sys.argv)
+    qapp = app if (app := QApplication.instance()) else QApplication(sys.argv)
     win = QMainWindow()
     win.setWindowTitle("Frequency Analysis")
     win.setWindowIcon(win.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogContentsView))

@@ -38,6 +38,7 @@ dependencies = [
     "pyside6>=6.11.0",
     "numpy>=2.0.0",
     "scipy>=1.16.0",
+    "vapoursynth-zexpr>=0.3.0",
 ]
 dynamic = ["version"]
 
@@ -63,6 +64,12 @@ dev = [
     "vsstubs>=3.0.0",
     # Specify them to resolve transitive dependency resolution and uv index
     "vapoursynth-ffms2",
+]
+test = [
+    "pytest>=9.2.0",
+    "pytest-env>=1.11.2",
+    "vsview-nativeres",
+    "vsview[testing]",
 ]
 
 [tool.hatch.version]
@@ -96,6 +103,11 @@ only-include = ["src/nativeres", "scripts", "stubs"]
 [tool.hatch.build.targets.wheel]
 packages = ["src/nativeres"]
 
+[tool.pytest]
+testpaths = ["tests"]
+addopts = ["-p", "vsview.testing"]
+env = ["QT_QPA_PLATFORM=offscreen"]
+
 [tool.pyrefly]
 project-excludes = [
     "stubs/**",
@@ -104,9 +116,9 @@ project-excludes = [
     "**/__pycache__",
 ]
 disable-project-excludes-heuristics = true
-search-path = ["stubs"]
+search-path = ["stubs", "."]
 python-platform = "all"
-python-version = "3.12"
+python-version = "3.13"
 min-severity = "warn"
 preset = "strict"
 check-unannotated-defs = true
@@ -126,6 +138,7 @@ untyped-class-decorator = "error"
 
 [tool.ruff]
 line-length = 120
+target-version = "py313"
 
 [tool.ruff.format]
 docstring-code-format = true

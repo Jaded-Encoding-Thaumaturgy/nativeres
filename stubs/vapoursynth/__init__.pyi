@@ -1777,6 +1777,10 @@ class VideoNode(RawNode):
     vszip: Final[_vszip._VideoNode_bound.Plugin]
     """VapourSynth Zig Image Process"""
 # </attribute/VideoNode_bound/vszip>
+# <attribute/VideoNode_bound/zexpr>
+    zexpr: Final[_zexpr._VideoNode_bound.Plugin]
+    """AsmJit & Vulkan Expr plugin"""
+# </attribute/VideoNode_bound/zexpr>
 # <attribute/VideoNode_bound/zsmooth>
     zsmooth: Final[_zsmooth._VideoNode_bound.Plugin]
     """Smoothing functions in Zig"""
@@ -1971,6 +1975,10 @@ class Core:
     vszip: Final[_vszip._Core_bound.Plugin]
     """VapourSynth Zig Image Process"""
 # </attribute/Core_bound/vszip>
+# <attribute/Core_bound/zexpr>
+    zexpr: Final[_zexpr._Core_bound.Plugin]
+    """AsmJit & Vulkan Expr plugin"""
+# </attribute/Core_bound/zexpr>
 # <attribute/Core_bound/zsmooth>
     zsmooth: Final[_zsmooth._Core_bound.Plugin]
     """Smoothing functions in Zig"""
@@ -2922,6 +2930,28 @@ class _vszip:
             def XPSNR(self, /, distorted: VideoNode, temporal: _IntLike | None = None, verbose: _IntLike | None = None) -> VideoNode: ...
 
 # </implementation/vszip>
+
+# <implementation/zexpr>
+class _zexpr:
+    class _Core_bound:
+        class Plugin(_VSPlugin):
+            @_Wrapper.Function
+            def Expr(self, /, clips: VideoNode | _SequenceLike[VideoNode], expr: _AnyStr | _SequenceLike[_AnyStr], format: _IntLike | None = None, opt: _IntLike | None = None, boundary: _IntLike | None = None) -> VideoNode: ...
+            @_Wrapper.Function
+            def PropExpr(self, /, clips: VideoNode | _SequenceLike[VideoNode], dict: _VSCallback | None = None, **kwargs: Any) -> VideoNode: ...
+            @_Wrapper.Function
+            def Select(self, /, clip_src: VideoNode | _SequenceLike[VideoNode], prop_src: VideoNode | _SequenceLike[VideoNode], expr: _AnyStr | _SequenceLike[_AnyStr]) -> VideoNode: ...
+
+    class _VideoNode_bound:
+        class Plugin(_VSPlugin):
+            @_Wrapper.Function
+            def Expr(self, /, expr: _AnyStr | _SequenceLike[_AnyStr], format: _IntLike | None = None, opt: _IntLike | None = None, boundary: _IntLike | None = None) -> VideoNode: ...
+            @_Wrapper.Function
+            def PropExpr(self, /, dict: _VSCallback | None = None, **kwargs: Any) -> VideoNode: ...
+            @_Wrapper.Function
+            def Select(self, /, prop_src: VideoNode | _SequenceLike[VideoNode], expr: _AnyStr | _SequenceLike[_AnyStr]) -> VideoNode: ...
+
+# </implementation/zexpr>
 
 # <implementation/zsmooth>
 class _zsmooth:

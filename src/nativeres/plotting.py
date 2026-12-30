@@ -47,12 +47,10 @@ def get_color_scheme() -> Qt.ColorScheme:
 
 def get_chart_theme() -> QChart.ChartTheme:
     match get_color_scheme():
-        case Qt.ColorScheme.Dark:
+        case Qt.ColorScheme.Dark | Qt.ColorScheme.Unknown:
             return QChart.ChartTheme.ChartThemeDark
         case Qt.ColorScheme.Light:
             return QChart.ChartTheme.ChartThemeLight
-        case _:
-            raise NotImplementedError("Unsupported color scheme")
 
 
 class LabelText(QGraphicsTextItem):

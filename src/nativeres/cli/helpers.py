@@ -1,3 +1,4 @@
+from contextlib import ExitStack
 from inspect import isabstract
 from typing import Any, Literal, NoReturn
 
@@ -24,9 +25,14 @@ def resolve_dimension(value: str) -> float:
 
 
 def get_all_idx() -> list[str]:
-    all_indexers = set[str]()
+    ctx = ExitStack()
+    if not vs.has_policy():
+        policy = ctx.enter_context(Policy())
+        env = ctx.enter_context(policy.new_environment())
+        ctx.enter_context(env.use())
 
-    with Policy() as policy, policy.new_environment() as env, env.use():
+    with ctx:
+        all_indexers = set[str]()
         for s in get_subclasses(Indexer):
             if isabstract(s) or getattr(s, "_source_func", None) is None:
                 continue

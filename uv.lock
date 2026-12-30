@@ -87,6 +87,15 @@ wheels = [
 ]
 
 [[package]]
+name = "iniconfig"
+version = "2.3.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/01/e1/2069291243c926a2ff1cd706c7f3eeb9b62144bf60f77c9fb9ff2fb26bd3/iniconfig-2.3.1.tar.gz", hash = "sha256:67f4b9c50da0dedf52af349e7749a80a9057a5031199791b906c3bb3ae878960", size = 21209, upload-time = "2026-10-06T22:48:38.076Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl", hash = "sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7", size = 7552, upload-time = "2026-10-06T22:48:36.959Z" },
+]
+
+[[package]]
 name = "jetpytools"
 version = "3.3.2"
 source = { registry = "https://pypi.org/simple" }
@@ -141,6 +150,7 @@ dependencies = [
     { name = "rich" },
     { name = "scipy" },
     { name = "vapoursynth" },
+    { name = "vapoursynth-zexpr" },
     { name = "vsjetengine" },
     { name = "vsjetpack", extra = ["kernels", "mask", "source"] },
 ]
@@ -160,6 +170,12 @@ dev = [
     { name = "vapoursynth-ffms2" },
     { name = "vsstubs" },
 ]
+test = [
+    { name = "pytest" },
+    { name = "pytest-env" },
+    { name = "vsview", extra = ["testing"] },
+    { name = "vsview-nativeres" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -169,6 +185,7 @@ requires-dist = [
     { name = "rich", specifier = ">=15.0.0" },
     { name = "scipy", specifier = ">=1.16.0" },
     { name = "vapoursynth", specifier = ">=75" },
+    { name = "vapoursynth-zexpr", specifier = ">=0.3.0" },
     { name = "vsjetengine", specifier = ">=1.2.0" },
     { name = "vsjetpack", extras = ["kernels", "mask", "source"], specifier = ">=3.0.0" },
     { name = "vsview-nativeres", marker = "extra == 'plugin'", editable = "src/plugin" },
@@ -184,6 +201,12 @@ dev = [
     { name = "scipy-stubs", specifier = ">=1.16.0.0" },
     { name = "vapoursynth-ffms2", index = "https://jaded-encoding-thaumaturgy.github.io/vs-wheels/simple" },
     { name = "vsstubs", specifier = ">=3.0.0" },
+]
+test = [
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "pytest-env", specifier = ">=1.11.2" },
+    { name = "vsview", extras = ["testing"] },
+    { name = "vsview-nativeres", editable = "src/plugin" },
 ]
 
 [[package]]
@@ -570,6 +593,58 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/e7/64/a9b3a597f5b608699ca33a9248b6cc4732ba87a332b7f9fd1da99881185c/pyside6_webengine-6.12.1.140-cp310-abi3-manylinux_2_39_aarch64.whl", hash = "sha256:f6e6b33617dfb28612bba2a24c78c5126748599dbdfd385b2fe8efa9d2bfc733", size = 114342851, upload-time = "2026-12-01T07:40:40.332Z" },
     { url = "https://files.pythonhosted.org/packages/ee/09/342258fc4f1aa13ac3e7052a83d5ad92fdc2bbbceca6a7f47963efee08f8/pyside6_webengine-6.12.1.140-cp310-abi3-win_amd64.whl", hash = "sha256:53e48784eb270d75e2f6551bcb7285a9774f2a645c75d9be1f001d45caea65b6", size = 131976157, upload-time = "2026-12-01T07:41:24.912Z" },
     { url = "https://files.pythonhosted.org/packages/cf/09/1a11464cfc62fb89109e9fc8ddc8d85255d198b234af6bf7b17449045a9a/pyside6_webengine-6.12.1.140-cp310-abi3-win_arm64.whl", hash = "sha256:2c8d369b7cbb5e8edca61d68460746e5496cf07ff874b3c54f9abc5f6f08aacd", size = 72929, upload-time = "2026-12-01T07:41:28.18Z" },
+]
+
+[[package]]
+name = "pytest"
+version = "9.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "colorama", marker = "sys_platform == 'win32'" },
+    { name = "iniconfig" },
+    { name = "packaging" },
+    { name = "pluggy" },
+    { name = "pygments" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/79/42/bb4641652e58dedeac2ec51abc1f8cae4fee4ec63899a0999016229a0f2a/pytest-9.2.0.tar.gz", hash = "sha256:97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b", size = 1797555, upload-time = "2026-10-27T21:30:20.728Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl", hash = "sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588", size = 411776, upload-time = "2026-10-27T21:30:19.131Z" },
+]
+
+[[package]]
+name = "pytest-env"
+version = "1.11.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pytest" },
+    { name = "python-dotenv" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/48/67/83bd973b34e3516c7aad02c6985a6509eac271e1a941033b55b3795458cd/pytest_env-1.11.2.tar.gz", hash = "sha256:c5f77ab5512351059ab8d49e163e13207ca31bb36355a07ae590cc813fdbe0ba", size = 70623, upload-time = "2026-12-17T23:55:00.501Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e0/96/c9273932462e20cfe58546083dfc90a3feb9f620b612cd16240f448ac15c/pytest_env-1.11.2-py3-none-any.whl", hash = "sha256:5f39891c1778f3e422df1585c93a6e7e7efed87007afa4a01b32e0a3b7c64bd5", size = 67983, upload-time = "2026-12-17T23:54:59.395Z" },
+]
+
+[[package]]
+name = "pytest-qt"
+version = "4.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pluggy" },
+    { name = "pytest" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d3/61/8bdec02663c18bf5016709b909411dce04a868710477dc9b9844ffcf8dd2/pytest_qt-4.5.0.tar.gz", hash = "sha256:51620e01c488f065d2036425cbc1cbcf8a6972295105fd285321eb47e66a319f", size = 128702, upload-time = "2025-07-01T17:24:39.889Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/cc/d0/8339b888ad64a3d4e508fed8245a402b503846e1972c10ad60955883dcbb/pytest_qt-4.5.0-py3-none-any.whl", hash = "sha256:ed21ea9b861247f7d18090a26bfbda8fb51d7a8a7b6f776157426ff2ccf26eff", size = 37214, upload-time = "2025-07-01T17:24:38.226Z" },
+]
+
+[[package]]
+name = "python-dotenv"
+version = "1.2.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/82/6c/4ad2b1fd498588b670e69dede1e18e9e12674789105b7bf0e373abbd06f2/python_dotenv-1.2.5.tar.gz", hash = "sha256:1167a9181eac99aaee333b23145ef2c9c4f616bb079738aa7f4ccd2bbcaac245", size = 73214, upload-time = "2026-12-26T03:55:13.294Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d8/a4/fcf237989bf55cbec89815d0520bc804748ff216537b905b8bc1efa902b6/python_dotenv-1.2.5-py3-none-any.whl", hash = "sha256:073c49d7fb901a4825ab4a42bb8c4b18e1a13b7b920344888a6f40dc1f9ae300", size = 25450, upload-time = "2026-12-26T03:55:11.797Z" },
 ]
 
 [[package]]
@@ -1038,6 +1113,24 @@ wheels = [
 ]
 
 [[package]]
+name = "vapoursynth-zexpr"
+version = "0.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "vapoursynth" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/70/3b/e0f845e93f067dcd47e3c67afedfbe636941b3c96470b06a9d6225ccfd05/vapoursynth_zexpr-0.3.0.tar.gz", hash = "sha256:d30a2b7843b9fec5aa939c1b38f2e5c922aa1771db2c917d40b4c6de38fe829c", size = 277912, upload-time = "2026-12-28T19:51:22.741Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/79/c3/2ca48fe80826391500580b0912cfd3f963ade2c15a4d520788d3d6ac968e/vapoursynth_zexpr-0.3.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:50d4268bf5b0d457a367087ba5898a78b55e761d03bfa4f12fa2d82378f082b7", size = 593317, upload-time = "2026-12-28T19:51:14.245Z" },
+    { url = "https://files.pythonhosted.org/packages/45/7b/82cae2a920b94f4c3adb07f8a0026de9d95fe5a8c68bb754d259fbbb7d1d/vapoursynth_zexpr-0.3.0-py3-none-macosx_11_0_x86_64.whl", hash = "sha256:8717a2ff71cf12550efc58ce3c372d8ed575aa35355c7bd6dc335fc94efe8144", size = 544158, upload-time = "2026-12-28T19:51:15.614Z" },
+    { url = "https://files.pythonhosted.org/packages/43/42/70863b9d4d9c3e51abc17058c35aed861aac49ba551df3d32a435172fd68/vapoursynth_zexpr-0.3.0-py3-none-manylinux_2_17_aarch64.whl", hash = "sha256:de348b719d19f18f5e4087bb7d746e7e74c6169fc8fb6c6a8c58ec8539930b39", size = 638665, upload-time = "2026-12-28T19:51:16.662Z" },
+    { url = "https://files.pythonhosted.org/packages/ad/07/1a3d13aa095454f5124ead434056fb692fe3b6c1f83d4c3dd9725ab2c98b/vapoursynth_zexpr-0.3.0-py3-none-manylinux_2_17_x86_64.whl", hash = "sha256:75e2a44a68ee4698976b9fe3b0f07183b941ec1fc0bfcacad664036b53cd80bf", size = 727350, upload-time = "2026-12-28T19:51:17.809Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/5a/c714b570549f6c4b8a25307d0410e93e429ee3511c208ee23f7579330d64/vapoursynth_zexpr-0.3.0-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:287473f91afaf5f7c67d7e3b7cbdea9afb2a59142321918f86ad3bfec9366a1a", size = 647487, upload-time = "2026-12-28T19:51:19.202Z" },
+    { url = "https://files.pythonhosted.org/packages/69/a2/5549a945fd88249a2141611a157c79a23f4589a4a6a6aeb356c0b71ef8d6/vapoursynth_zexpr-0.3.0-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:6a0844c9068ecc0b8ff57e532b39ff0f3797a790b5bc52651b80b0ee4b490303", size = 737812, upload-time = "2026-12-28T19:51:20.383Z" },
+    { url = "https://files.pythonhosted.org/packages/36/63/bcd639d233bb4eff69e297502a3038772b57ede7e96931bc2a51f8b8fe9a/vapoursynth_zexpr-0.3.0-py3-none-win_amd64.whl", hash = "sha256:fdfd8e387eb4359044fe15246edf3326b5ef39e7d5c655e766e7068e514968e2", size = 747847, upload-time = "2026-12-28T19:51:21.644Z" },
+]
+
+[[package]]
 name = "vapoursynth-zsmooth"
 version = "0.20.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1198,6 +1291,12 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/31/74/7a40237d30643f3f730163f47134db9afdc6e829a41f42bdcada3b109711/vsview-0.18.0.tar.gz", hash = "sha256:216c1f36c5f9d92d40ba9ab8203123f24c3dedd25ad0c713e4e2ba61b4854d95", size = 2498232, upload-time = "2026-12-30T21:44:44.214Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/45/1b/3651e4361c4e5eee084220ac7d8a042326767eba0a7b98edf40568f84289/vsview-0.18.0-py3-none-any.whl", hash = "sha256:92d08254fa1665e1bb5f23376a638718ab1910002e453cc1b1d112621d0e02e8", size = 2574513, upload-time = "2026-12-30T21:44:41.692Z" },
+]
+
+[package.optional-dependencies]
+testing = [
+    { name = "pytest" },
+    { name = "pytest-qt" },
 ]
 
 [[package]]
