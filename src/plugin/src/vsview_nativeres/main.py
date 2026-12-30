@@ -295,10 +295,36 @@ class GetNativeTab(TabContainer, IconReloadMixin):
         self.mask_cb.currentTextChanged.connect(self.on_mask_changed)
         mask_layout = self.make_vgroup("Mask", self.mask_cb, parent=self.controls_section, stretch=False)
 
+        self.threshold_spin = QDoubleSpinBox(
+            self.controls_section,
+            decimals=4,
+            minimum=0.0,
+            maximum=1.0,
+            singleStep=0.005,
+            value=0.0,
+        )
+        self.threshold_spin.setToolTip("Zero out per-pixel differences <= threshold")
+        self.threshold_spin.setWhatsThis(
+            format_whats_this(
+                "Optional hard threshold applied to per-pixel absolute differences before metric aggregation. "
+                "Pixels with difference <code>&lt;= threshold</code> are zeroed out.",
+                title="Error Threshold",
+                doc_path=PLUGIN_DOCS_URL,
+            )
+        )
+        self.threshold_spin.valueChanged.connect(self.on_threshold_changed)
+        threshold_layout = self.make_vgroup(
+            "Threshold", self.threshold_spin, parent=self.controls_section, stretch=False
+        )
+
+        mask_threshold_layout = QHBoxLayout()
+        mask_threshold_layout.addLayout(mask_layout, 1)
+        mask_threshold_layout.addLayout(threshold_layout, 1)
+
         self.opts_layout = QVBoxLayout()
         self.opts_layout.addLayout(kernels_layout)
         self.opts_layout.addStretch()
-        self.opts_layout.addLayout(mask_layout)
+        self.opts_layout.addLayout(mask_threshold_layout)
 
         controls.addLayout(self.opts_layout, 1)
 
@@ -411,6 +437,7 @@ class GetNativeTab(TabContainer, IconReloadMixin):
             QSignalBlocker(self.sample_grid_model_cb),
             QSignalBlocker(self.metrics_cb),
             QSignalBlocker(self.mask_cb),
+            QSignalBlocker(self.threshold_spin),
         ):
             self.dimension.index = 1
             self.base_parity.index = 1
@@ -434,6 +461,7 @@ class GetNativeTab(TabContainer, IconReloadMixin):
                 self.mask_cb.addItem(s.__name__, s)
             self.mask_cb.insertItem(0, "", None)
             self.mask_cb.setCurrentText("")
+            self.threshold_spin.setValue(0.0)
 
         self.update_limits()
 
@@ -450,6 +478,7 @@ class GetNativeTab(TabContainer, IconReloadMixin):
             QSignalBlocker(self.sample_grid_model_cb),
             QSignalBlocker(self.metrics_cb),
             QSignalBlocker(self.mask_cb),
+            QSignalBlocker(self.threshold_spin),
         ):
             local = self.settings.local_.getnative
 
@@ -485,6 +514,9 @@ class GetNativeTab(TabContainer, IconReloadMixin):
 
             if (mask := local.last_mask) is not None:
                 self.mask_cb.setCurrentText(mask)
+
+            if (threshold := local.last_threshold) is not None:
+                self.threshold_spin.setValue(threshold)
 
         self.update_limits()
 
@@ -627,6 +659,10 @@ class GetNativeTab(TabContainer, IconReloadMixin):
     def on_mask_changed(self, text: str) -> None:
         self.settings.local_.getnative.last_mask = text
 
+    @Slot(float)
+    def on_threshold_changed(self, value: float) -> None:
+        self.settings.local_.getnative.last_threshold = value
+
     @Slot()
     def on_calculate_clicked(self) -> None:
         if not self.calculate_btn.isEnabled():
@@ -692,8 +728,14 @@ class GetNativeTab(TabContainer, IconReloadMixin):
         sample_grid_model = self.sample_grid_model_cb.currentIndex()
         metric_mode = cast(MetricMode, self.metrics_cb.currentText())
         mask = self.mask_cb.currentData()
-        mask_title_suffix = f" ({mask.__name__})" if mask else ""
-        title = f"{voutput.vs_name} - {kernel.pretty_string} on {dim_mode.lower()} - frame {frame}{mask_title_suffix}"
+        threshold = self.threshold_spin.value()
+        title_suffixes = list[str]()
+        if mask:
+            title_suffixes.append(mask.__name__)
+        if threshold > 0:
+            title_suffixes.append(f"thr={threshold:g}")
+        title_suffix = f" ({', '.join(title_suffixes)})" if title_suffixes else ""
+        title = f"{voutput.vs_name} - {kernel.pretty_string} on {dim_mode.lower()} - frame {frame}{title_suffix}"
 
         self.canvas.setCurrentWidget(self.progress_container)
         self.progress_bar.update_progress(fmt="Gathering data %v / %m", value=0)
@@ -712,6 +754,7 @@ class GetNativeTab(TabContainer, IconReloadMixin):
                     sample_grid_model=sample_grid_model,
                     metric_mode=metric_mode,
                     mask=mask,
+                    threshold=threshold,
                     progress_cb=update,
                     func=self.on_calculate_clicked,
                 )
@@ -947,6 +990,26 @@ class GetScalerTab(TabContainer):
         self.mask_cb.currentTextChanged.connect(self.on_mask_changed)
         mask_layout = self.make_vgroup("Mask", self.mask_cb, parent=self.controls_section)
 
+        self.threshold_spin = QDoubleSpinBox(
+            self.controls_section,
+            decimals=4,
+            minimum=0.0,
+            maximum=1.0,
+            singleStep=0.005,
+            value=0.0,
+        )
+        self.threshold_spin.setToolTip("Zero out per-pixel differences <= threshold)")
+        self.threshold_spin.setWhatsThis(
+            format_whats_this(
+                "Optional hard threshold applied to per-pixel absolute differences before metric aggregation. "
+                "Pixels with difference <code>&lt;= threshold</code> are zeroed out.",
+                title="Error Threshold",
+                doc_path=PLUGIN_DOCS_URL,
+            )
+        )
+        self.threshold_spin.valueChanged.connect(self.on_threshold_changed)
+        threshold_layout = self.make_vgroup("Threshold", self.threshold_spin, parent=self.controls_section)
+
         self.sample_grid_model_cb = QComboBox(self.controls_section)
         self.sample_grid_model_cb.addItems(["Edges", "Centers"])
         self.sample_grid_model_cb.setToolTip("Sampling grid alignment model")
@@ -963,6 +1026,7 @@ class GetScalerTab(TabContainer):
 
         opts_layout = QHBoxLayout()
         opts_layout.addLayout(mask_layout)
+        opts_layout.addLayout(threshold_layout)
         opts_layout.addLayout(sgm_layout)
 
         controls.addLayout(opts_layout, 1)
@@ -1015,6 +1079,7 @@ class GetScalerTab(TabContainer):
             QSignalBlocker(self.target_dimension),
             QSignalBlocker(self.metrics_cb),
             QSignalBlocker(self.mask_cb),
+            QSignalBlocker(self.threshold_spin),
             QSignalBlocker(self.sample_grid_model_cb),
         ):
             self.dimension.index = 1
@@ -1027,6 +1092,7 @@ class GetScalerTab(TabContainer):
                 self.mask_cb.addItem(s.__name__, s)
             self.mask_cb.insertItem(0, "", None)
             self.mask_cb.setCurrentText("")
+            self.threshold_spin.setValue(0.0)
             self.sample_grid_model_cb.setCurrentIndex(0)
 
     def _set_saved_values(self) -> None:
@@ -1035,6 +1101,7 @@ class GetScalerTab(TabContainer):
             QSignalBlocker(self.target_dimension),
             QSignalBlocker(self.metrics_cb),
             QSignalBlocker(self.mask_cb),
+            QSignalBlocker(self.threshold_spin),
             QSignalBlocker(self.sample_grid_model_cb),
         ):
             local = self.settings.local_.getscaler
@@ -1051,6 +1118,9 @@ class GetScalerTab(TabContainer):
 
             if (mask := local.last_mask) is not None:
                 self.mask_cb.setCurrentText(mask)
+
+            if (threshold := local.last_threshold) is not None:
+                self.threshold_spin.setValue(threshold)
 
             if (sample_grid_model := local.last_sample_grid_model) is not None:
                 self.sample_grid_model_cb.setCurrentIndex(sample_grid_model)
@@ -1103,6 +1173,10 @@ class GetScalerTab(TabContainer):
     def on_mask_changed(self, text: str) -> None:
         self.settings.local_.getscaler.last_mask = text
 
+    @Slot(float)
+    def on_threshold_changed(self, value: float) -> None:
+        self.settings.local_.getscaler.last_threshold = value
+
     @Slot(int)
     def on_sample_grid_model_changed(self, index: int) -> None:
         self.settings.local_.getscaler.last_sample_grid_model = index
@@ -1121,6 +1195,7 @@ class GetScalerTab(TabContainer):
         kernels = self.settings.global_.kernels
         metric_mode = cast(MetricMode, self.metrics_cb.currentText())
         mask = self.mask_cb.currentData()
+        threshold = self.threshold_spin.value()
         sample_grid_model = self.sample_grid_model_cb.currentIndex()
 
         match self.dimension.index:
@@ -1143,6 +1218,7 @@ class GetScalerTab(TabContainer):
                     metric_mode=metric_mode,
                     sample_grid_model=sample_grid_model,
                     mask=mask,
+                    threshold=threshold,
                     func=self.on_calculate_clicked,
                 )
 

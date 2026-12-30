@@ -188,6 +188,7 @@ class GetNativeLocalSettings(BaseModel):
     last_sample_grid_model: int | None = None
     last_metric: str | None = None
     last_mask: str | None = None
+    last_threshold: float | None = None
 
 
 class GetScalerLocalSettings(BaseModel):
@@ -197,6 +198,7 @@ class GetScalerLocalSettings(BaseModel):
     last_target_dimension: float | None = None
     last_metric: str | None = None
     last_mask: str | None = None
+    last_threshold: float | None = None
     last_sample_grid_model: int | None = None
 
 

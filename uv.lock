@@ -1178,7 +1178,7 @@ wheels = [
 
 [[package]]
 name = "vsview"
-version = "0.16.2"
+version = "0.18.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cyclopts" },
@@ -1195,9 +1195,9 @@ dependencies = [
     { name = "vsjetengine" },
     { name = "vspackrgb" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6c/eb/8643d04930d1f984da40feb6c450235abc66e1dcd80b3c8a142c6b30e3bb/vsview-0.16.2.tar.gz", hash = "sha256:fceee94bb9e1743709a0352c144df36dd82bb20fb2691d1e64db089af30537a0", size = 2411777, upload-time = "2026-12-11T16:36:00.11Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/31/74/7a40237d30643f3f730163f47134db9afdc6e829a41f42bdcada3b109711/vsview-0.18.0.tar.gz", hash = "sha256:216c1f36c5f9d92d40ba9ab8203123f24c3dedd25ad0c713e4e2ba61b4854d95", size = 2498232, upload-time = "2026-12-30T21:44:44.214Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/33/7e/5c00660033226c155d2de150382b717c43aebe3d3bdf0f9b77d7d5b55513/vsview-0.16.2-py3-none-any.whl", hash = "sha256:471501e63b094f19a6b7e6daef54f1148e6ea4a8de4700bffd37e81d50b25444", size = 2479835, upload-time = "2026-12-11T16:35:58.162Z" },
+    { url = "https://files.pythonhosted.org/packages/45/1b/3651e4361c4e5eee084220ac7d8a042326767eba0a7b98edf40568f84289/vsview-0.18.0-py3-none-any.whl", hash = "sha256:92d08254fa1665e1bb5f23376a638718ab1910002e453cc1b1d112621d0e02e8", size = 2574513, upload-time = "2026-12-30T21:44:41.692Z" },
 ]
 
 [[package]]
@@ -1211,5 +1211,5 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "nativeres", editable = "." },
-    { name = "vsview", specifier = ">=0.14.0" },
+    { name = "vsview", specifier = ">=0.18.0" },
 ]

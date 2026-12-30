@@ -45,6 +45,7 @@ You can:
 - Choose a min/max range and fractional step size
 - Select the descale kernel to test
 - Choose the error metric (`MAE`, `MSE`, or `RMSE`)
+- Optionally apply an edge-detection mask or error threshold to reduce noise influence
 
 Computed results are shown as an interactive plot. Each plot is also added to a history list:
 
@@ -65,7 +66,7 @@ You can:
 - Test either a target `Width` or `Height`
 - Compare all kernels from the global plugin settings
 - Choose the error metric (`MAE`, `MSE`, or `RMSE`)
-- Optionally apply an edge-detection mask to reduce noise influence
+- Optionally apply an edge-detection mask or error threshold to reduce noise influence
 
 Results are shown as a sorted comparison table with:
 
