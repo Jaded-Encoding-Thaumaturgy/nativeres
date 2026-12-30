@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from vskernels import Point
 from vstools import get_h, get_w
 from vsview.api import (
     Accordion,
@@ -742,10 +743,14 @@ class GetNativeTab(TabContainer, IconReloadMixin):
         self.progress_container.show()
 
         def get_results() -> list[GetNativeResult]:
+            nonlocal clip
+
             def update(current: int, total: int) -> None:
                 self.progress_bar.update_progress(value=current, range=(0, total))
 
             with self.api.blocker(), self.api.vs_context():
+                if clip.format.color_family == vs.RGB:
+                    clip = Point().resample(clip, vs.GRAYS)
                 return getnative(
                     clip,
                     frame,
@@ -1208,7 +1213,10 @@ class GetScalerTab(TabContainer):
                 raise ValueError("Invalid dimension")
 
         def get_results() -> list[GetScalerResult]:
+            nonlocal clip
             with self.api.blocker(), self.api.vs_context():
+                if clip.format.color_family == vs.RGB:
+                    clip = Point().resample(clip, vs.GRAYS)
                 return getscaler(
                     clip,
                     frame,
@@ -1409,7 +1417,10 @@ class GetFreqTab(TabContainer):
         request_id = self._last_request_id
 
         def get_results() -> tuple[NpFloatArray1D, NpFloatArray1D]:
+            nonlocal clip
             with self.api.vs_context():
+                if clip.format.color_family == vs.RGB:
+                    clip = Point().resample(clip, vs.GRAYS)
                 return get_dct_distribution(clip, frame, cull_rate)
 
         def on_success(results: tuple[NpFloatArray1D, NpFloatArray1D]) -> None:
