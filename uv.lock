@@ -150,7 +150,6 @@ dependencies = [
     { name = "rich" },
     { name = "scipy" },
     { name = "vapoursynth" },
-    { name = "vapoursynth-zexpr" },
     { name = "vsjetengine" },
     { name = "vsjetpack", extra = ["kernels", "mask", "source"] },
 ]
@@ -173,6 +172,7 @@ dev = [
 test = [
     { name = "pytest" },
     { name = "pytest-env" },
+    { name = "vapoursynth-zexpr" },
     { name = "vsview", extra = ["testing"] },
     { name = "vsview-nativeres" },
 ]
@@ -185,7 +185,6 @@ requires-dist = [
     { name = "rich", specifier = ">=15.0.0" },
     { name = "scipy", specifier = ">=1.16.0" },
     { name = "vapoursynth", specifier = ">=75" },
-    { name = "vapoursynth-zexpr", specifier = ">=0.3.0" },
     { name = "vsjetengine", specifier = ">=1.2.0" },
     { name = "vsjetpack", extras = ["kernels", "mask", "source"], specifier = ">=3.0.0" },
     { name = "vsview-nativeres", marker = "extra == 'plugin'", editable = "src/plugin" },
@@ -205,6 +204,7 @@ dev = [
 test = [
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "pytest-env", specifier = ">=1.11.2" },
+    { name = "vapoursynth-zexpr", specifier = ">=0.3.0" },
     { name = "vsview", extras = ["testing"] },
     { name = "vsview-nativeres", editable = "src/plugin" },
 ]

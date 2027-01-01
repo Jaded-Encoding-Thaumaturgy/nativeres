@@ -38,7 +38,6 @@ dependencies = [
     "pyside6>=6.11.0",
     "numpy>=2.0.0",
     "scipy>=1.16.0",
-    "vapoursynth-zexpr>=0.3.0",
 ]
 dynamic = ["version"]
 
@@ -70,6 +69,7 @@ test = [
     "pytest-env>=1.11.2",
     "vsview-nativeres",
     "vsview[testing]",
+    "vapoursynth-zexpr>=0.3.0",
 ]
 
 [tool.hatch.version]
